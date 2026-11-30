@@ -1,3 +1,8 @@
+I gave the wall a soft lavender-to-blush background, with a different pastel for each category. **Other** now uses dusty rose with berry accents, and the buttons and links use deeper shades so they’re easy to read.
+
+Copy the entire block into `index.html`.
+
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,32 +12,47 @@
 
   <style>
     :root {
-      --bg: #f6f3ee;
-      --card: #ffffff;
-      --ink: #1f1d1a;
-      --muted: #6f6a63;
-      --accent: #c2410c;
-      --radius: 14px;
+      --page-lavender: #f0eafa;
+      --page-blush: #fff0f4;
+      --page-cream: #fffaf3;
+      --card: #fffdfd;
+      --ink: #31243e;
+      --muted: #65566f;
+      --accent: #67438e;
+      --accent-hover: #533375;
+      --border: #d9cbe6;
+      --shadow: 0 4px 16px rgba(67, 39, 91, .08);
+      --radius: 16px;
       --font: system-ui, -apple-system, "Segoe UI", sans-serif;
     }
 
     * { box-sizing: border-box; }
 
     body {
+      min-height: 100vh;
       margin: 0;
-      font-family: var(--font);
-      background: var(--bg);
+      background: linear-gradient(
+        145deg,
+        var(--page-lavender),
+        var(--page-blush) 55%,
+        var(--page-cream)
+      );
       color: var(--ink);
+      font-family: var(--font);
       line-height: 1.5;
     }
 
     header {
-      padding: 2rem 1rem 1rem;
+      padding: 2.5rem 1rem 1.25rem;
       text-align: center;
     }
 
-    header h1 { margin: 0; font-size: 2.2rem; }
-    header p { margin: .25rem 0 0; color: var(--muted); }
+    header h1 {
+      margin: 0;
+      font-size: clamp(1.65rem, 5vw, 2.2rem);
+    }
+
+    header p { margin: .35rem 0 0; color: var(--muted); }
 
     main {
       max-width: 1100px;
@@ -44,70 +64,72 @@
       align-items: start;
     }
 
-    @media (max-width: 800px) {
-      main { grid-template-columns: minmax(0, 1fr); }
-      #post-form { position: static; }
-    }
-
-    /* New post form */
     form {
       background: var(--card);
-      padding: 1.25rem;
+      border: 1px solid var(--border);
       border-radius: var(--radius);
-      box-shadow: 0 1px 3px rgba(0, 0, 0, .08);
+      box-shadow: var(--shadow);
+      padding: 1.25rem;
       position: sticky;
       top: 1rem;
     }
 
-    form h2 { margin-top: 0; font-size: 1.2rem; }
+    @media (max-width: 800px) {
+      main { grid-template-columns: minmax(0, 1fr); }
+      form { position: static; }
+    }
+
+    form h2 { margin: 0; font-size: 1.2rem; }
 
     label {
       display: block;
+      margin: .75rem 0 .25rem;
       font-size: .85rem;
       font-weight: 600;
-      margin: .75rem 0 .25rem;
     }
 
     input, select, textarea {
       width: 100%;
       padding: .55rem .65rem;
-      border: 1px solid #d6d0c7;
+      border: 1px solid var(--border);
       border-radius: 8px;
+      background: #fffaff;
+      color: var(--ink);
       font: inherit;
-      background: #fff;
     }
 
     textarea { min-height: 110px; resize: vertical; }
 
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+
     button {
-      font: inherit;
-      cursor: pointer;
-      border: none;
+      border: 0;
       border-radius: 999px;
       padding: .55rem 1.1rem;
       background: var(--accent);
       color: white;
+      font: inherit;
       font-weight: 600;
+      cursor: pointer;
     }
 
-    button:disabled { opacity: .5; cursor: wait; }
-    form button { margin-top: 1rem; width: 100%; }
+    button:disabled { opacity: .55; cursor: wait; }
+    form button { width: 100%; margin-top: 1rem; }
+    form button:hover:enabled { background: var(--accent-hover); }
 
     #status {
-      font-size: .85rem;
-      color: var(--muted);
       min-height: 1.2em;
       margin-top: .5rem;
+      color: var(--muted);
+      font-size: .85rem;
     }
 
-    #status.error { color: #b91c1c; }
+    #status.error { color: #a12749; }
 
-    /* Filter and post grid */
-    .wall-filter {
-      max-width: 260px;
-      margin-bottom: 1rem;
-    }
-
+    .wall-filter { max-width: 260px; margin-bottom: 1rem; }
     .wall-filter label { margin-top: 0; }
 
     #wall {
@@ -118,60 +140,72 @@
 
     .post {
       --post-bg: var(--card);
+      --post-tint: #f4ebfc;
+      --post-border: var(--border);
       --post-accent: var(--accent);
-      --post-ink: var(--ink);
-      --post-muted: var(--muted);
 
-      background: var(--post-bg);
-      color: var(--post-ink);
-      border-top: 4px solid var(--post-accent);
-      border-radius: var(--radius);
-      padding: 1rem 1.1rem;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, .08);
       display: flex;
       flex-direction: column;
       gap: .4rem;
+      padding: 1rem 1.1rem;
+      border: 1px solid var(--post-border);
+      border-radius: var(--radius);
+      background: linear-gradient(145deg, var(--post-bg), var(--post-tint));
+      box-shadow: var(--shadow);
       overflow-wrap: anywhere;
     }
 
-    /* Post colors by kind */
+    /* Lilac */
     .post[data-kind="story"] {
-      --post-bg: #ede0ff;
-      --post-accent: #6536a3;
+      --post-bg: #fcf8ff;
+      --post-tint: #eee1fb;
+      --post-border: #d8c1ef;
+      --post-accent: #6b428d;
     }
 
+    /* Petal pink */
     .post[data-kind="song"] {
-      --post-bg: #ffddea;
-      --post-accent: #a82662;
+      --post-bg: #fff8fc;
+      --post-tint: #fae1ee;
+      --post-border: #efbed8;
+      --post-accent: #903961;
     }
 
+    /* Powder blue */
     .post[data-kind="image"] {
-      --post-bg: #dceeff;
-      --post-accent: #1b5a9b;
+      --post-bg: #f7fcff;
+      --post-tint: #deedfc;
+      --post-border: #bed8f1;
+      --post-accent: #315d86;
     }
 
+    /* Mint green */
     .post[data-kind="data"] {
-      --post-bg: #e4f5d4;
-      --post-accent: #38682a;
+      --post-bg: #f8fff8;
+      --post-tint: #e2f3df;
+      --post-border: #c3e0be;
+      --post-accent: #346344;
     }
 
+    /* Dusty rose */
     .post[data-kind="other"] {
-      --post-bg: #711b36;
-      --post-accent: #ffd5e1;
-      --post-ink: #fff8fa;
-      --post-muted: #f7dbe4;
+      --post-bg: #fff9f8;
+      --post-tint: #f4e1e2;
+      --post-border: #e4c3c9;
+      --post-accent: #823f55;
     }
 
     .post .kind {
       align-self: flex-start;
+      padding: .15rem .55rem;
+      border: 1px solid var(--post-border);
+      border-radius: 999px;
+      background: var(--post-tint);
+      color: var(--post-accent);
       font-size: .7rem;
+      font-weight: 700;
       text-transform: uppercase;
       letter-spacing: .06em;
-      font-weight: 700;
-      padding: .15rem .55rem;
-      border: 1px solid currentColor;
-      border-radius: 999px;
-      color: var(--post-accent);
     }
 
     .post h3 { margin: 0; font-size: 1.1rem; }
@@ -180,28 +214,30 @@
     .post a { color: var(--post-accent); }
 
     .post footer {
-      margin-top: auto;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: .5rem;
-      font-size: .8rem;
-      color: var(--post-muted);
+      margin-top: auto;
       padding-top: .5rem;
+      color: var(--muted);
+      font-size: .8rem;
     }
 
     .like {
       flex-shrink: 0;
-      background: transparent;
-      color: var(--post-accent);
-      border: 1px solid currentColor;
       padding: .2rem .7rem;
+      border: 1px solid var(--post-border);
+      background: var(--post-bg);
+      color: var(--post-accent);
     }
 
+    .like:hover:enabled { background: var(--post-tint); }
+
     .empty {
+      grid-column: 1 / -1;
       color: var(--muted);
       text-align: center;
-      grid-column: 1 / -1;
     }
   </style>
 </head>
@@ -471,3 +507,4 @@
   </script>
 </body>
 </html>
+```
