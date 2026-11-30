@@ -1,3 +1,6 @@
+Copy the entire code block below and paste it over the contents of your `index.html` file.
+
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -88,6 +91,11 @@
     #status.error { color: #b91c1c; }
 
     /* ---------- The wall of posts ---------- */
+    .wall-filter {
+      max-width: 260px;
+      margin-bottom: 1rem;
+    }
+    .wall-filter label { margin-top: 0; }
     #wall {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
@@ -177,9 +185,17 @@
       <div id="status"></div>
     </form>
 
-    <section id="wall">
-      <p class="empty">Loading…</p>
-    </section>
+    <div>
+      <div class="wall-filter">
+        <label for="kind-filter">Filter posts by kind</label>
+        <select id="kind-filter" aria-controls="wall" disabled>
+          <option value="">All kinds</option>
+        </select>
+      </div>
+      <section id="wall">
+        <p class="empty">Loading…</p>
+      </section>
+    </div>
   </main>
 
   <!-- =====================================================================
@@ -203,6 +219,12 @@
     const wall = document.getElementById("wall");
     const form = document.getElementById("post-form");
     const statusEl = document.getElementById("status");
+    const kindFilter = document.getElementById("kind-filter");
+
+    for (const option of document.getElementById("kind").options) {
+      kindFilter.append(option.cloneNode(true));
+    }
+    kindFilter.addEventListener("change", drawWall);
 
     if (SUPABASE_URL.startsWith("PASTE")) {
       wall.innerHTML = '<p class="empty">Not connected yet: paste the project URL and key into index.html.</p>';
@@ -286,14 +308,20 @@
     }
 
     // Redraw the whole wall, newest first.
-    // TRY: sort by likes instead, or filter by kind.
     function drawWall() {
-      const sorted = [...posts.values()].sort(
-        (a, b) => new Date(b.created_at) - new Date(a.created_at)
-      );
+      kindFilter.disabled = false;
+      const selectedKind = kindFilter.value;
+      const sorted = [...posts.values()]
+        .filter((post) => selectedKind === "" || post.kind === selectedKind)
+        .sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
       wall.replaceChildren();
       if (sorted.length === 0) {
-        wall.innerHTML = '<p class="empty">No posts yet. Be the first!</p>';
+        const empty = document.createElement("p");
+        empty.className = "empty";
+        empty.textContent = selectedKind
+          ? "No posts of this kind yet."
+          : "No posts yet. Be the first!";
+        wall.append(empty);
         return;
       }
       for (const post of sorted) wall.append(renderPost(post));
@@ -378,3 +406,4 @@
   </script>
 </body>
 </html>
+```
