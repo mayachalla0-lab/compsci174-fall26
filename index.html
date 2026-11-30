@@ -1,4 +1,4 @@
-I gave the wall a soft lavender-to-blush background, with a different pastel for each category. **Other** now uses dusty rose with berry accents, and the buttons and links use deeper shades so they’re easy to read.
+I added a **Surprise me** tab next to **All posts**. It picks a random post from the category selected in the dropdown. Tap **Pick another** to get a different post when one is available.
 
 Copy the entire block into `index.html`.
 
@@ -31,27 +31,14 @@ Copy the entire block into `index.html`.
     body {
       min-height: 100vh;
       margin: 0;
-      background: linear-gradient(
-        145deg,
-        var(--page-lavender),
-        var(--page-blush) 55%,
-        var(--page-cream)
-      );
+      background: linear-gradient(145deg, var(--page-lavender), var(--page-blush) 55%, var(--page-cream));
       color: var(--ink);
       font-family: var(--font);
       line-height: 1.5;
     }
 
-    header {
-      padding: 2.5rem 1rem 1.25rem;
-      text-align: center;
-    }
-
-    header h1 {
-      margin: 0;
-      font-size: clamp(1.65rem, 5vw, 2.2rem);
-    }
-
+    header { padding: 2.5rem 1rem 1.25rem; text-align: center; }
+    header h1 { margin: 0; font-size: clamp(1.65rem, 5vw, 2.2rem); }
     header p { margin: .35rem 0 0; color: var(--muted); }
 
     main {
@@ -116,7 +103,7 @@ Copy the entire block into `index.html`.
       cursor: pointer;
     }
 
-    button:disabled { opacity: .55; cursor: wait; }
+    button:disabled { opacity: .55; cursor: default; }
     form button { width: 100%; margin-top: 1rem; }
     form button:hover:enabled { background: var(--accent-hover); }
 
@@ -129,13 +116,42 @@ Copy the entire block into `index.html`.
 
     #status.error { color: #a12749; }
 
+    .wall-views {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .5rem;
+      margin-bottom: 1rem;
+    }
+
+    .wall-views button {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--accent);
+    }
+
+    .wall-views button[aria-pressed="true"] {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: white;
+    }
+
+    .wall-views button[aria-pressed="false"]:hover:enabled {
+      background: var(--page-lavender);
+    }
+
     .wall-filter { max-width: 260px; margin-bottom: 1rem; }
     .wall-filter label { margin-top: 0; }
+    #pick-another { margin: 0 0 1rem; }
+    #pick-another:hover:enabled { background: var(--accent-hover); }
 
     #wall {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
       gap: 1rem;
+    }
+
+    #wall.show-surprise {
+      grid-template-columns: minmax(0, 520px);
     }
 
     .post {
@@ -279,6 +295,15 @@ Copy the entire block into `index.html`.
     </form>
 
     <div>
+      <div class="wall-views" role="group" aria-label="Showcase view">
+        <button id="all-posts" type="button" aria-pressed="true" aria-controls="wall">
+          All posts
+        </button>
+        <button id="surprise-me" type="button" aria-pressed="false" aria-controls="wall" disabled>
+          Surprise me
+        </button>
+      </div>
+
       <div class="wall-filter">
         <label for="kind-filter">Filter posts by kind</label>
         <select id="kind-filter" aria-controls="wall" disabled>
@@ -286,7 +311,11 @@ Copy the entire block into `index.html`.
         </select>
       </div>
 
-      <section id="wall">
+      <button id="pick-another" type="button" aria-controls="wall" hidden>
+        Pick another
+      </button>
+
+      <section id="wall" aria-label="Showcase posts">
         <p class="empty">Loading…</p>
       </section>
     </div>
@@ -311,11 +340,9 @@ Copy the entire block into `index.html`.
     const form = document.getElementById("post-form");
     const statusEl = document.getElementById("status");
     const kindFilter = document.getElementById("kind-filter");
-
-    for (const option of document.getElementById("kind").options) {
-      kindFilter.append(option.cloneNode(true));
-    }
-    kindFilter.addEventListener("change", drawWall);
+    const allPostsButton = document.getElementById("all-posts");
+    const surpriseButton = document.getElementById("surprise-me");
+    const pickAnotherButton = document.getElementById("pick-another");
 
     if (SUPABASE_URL.startsWith("PASTE")) {
       const message = document.createElement("p");
@@ -326,9 +353,33 @@ Copy the entire block into `index.html`.
     }
 
     const db = createClient(SUPABASE_URL, SUPABASE_KEY);
-
-    // All posts we know about, keyed by id.
     const posts = new Map();
+    let showSurprise = false;
+    let surprisePostId = null;
+
+    for (const option of document.getElementById("kind").options) {
+      kindFilter.append(option.cloneNode(true));
+    }
+
+    kindFilter.addEventListener("change", () => {
+      surprisePostId = null;
+      drawWall();
+    });
+
+    allPostsButton.addEventListener("click", () => {
+      if (!showSurprise) return;
+      showSurprise = false;
+      drawWall();
+    });
+
+    surpriseButton.addEventListener("click", () => {
+      showSurprise = true;
+      drawWall({ pickAgain: true });
+    });
+
+    pickAnotherButton.addEventListener("click", () => {
+      drawWall({ pickAgain: true });
+    });
 
     // ---------- Showing posts ----------
 
@@ -402,16 +453,21 @@ Copy the entire block into `index.html`.
       return card;
     }
 
-    // Redraw matching posts, newest first.
-    function drawWall() {
-      kindFilter.disabled = false;
+    function drawWall({ pickAgain = false } = {}) {
       const selectedKind = kindFilter.value;
-      const sorted = [...posts.values()]
-        .filter((post) => selectedKind === "" || post.kind === selectedKind)
-        .sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+      const matching = [...posts.values()]
+        .filter((post) => selectedKind === "" || post.kind === selectedKind);
 
+      kindFilter.disabled = false;
+      surpriseButton.disabled = false;
+      allPostsButton.setAttribute("aria-pressed", String(!showSurprise));
+      surpriseButton.setAttribute("aria-pressed", String(showSurprise));
+      pickAnotherButton.hidden = !showSurprise || matching.length < 2;
+      wall.classList.toggle("show-surprise", showSurprise);
       wall.replaceChildren();
-      if (sorted.length === 0) {
+
+      if (matching.length === 0) {
+        surprisePostId = null;
         const empty = document.createElement("p");
         empty.className = "empty";
         empty.textContent = selectedKind
@@ -421,7 +477,23 @@ Copy the entire block into `index.html`.
         return;
       }
 
-      for (const post of sorted) wall.append(renderPost(post));
+      if (showSurprise) {
+        let pickedPost = matching.find((post) => post.id === surprisePostId);
+
+        if (!pickedPost || pickAgain) {
+          const choices = pickedPost && matching.length > 1
+            ? matching.filter((post) => post.id !== surprisePostId)
+            : matching;
+          pickedPost = choices[Math.floor(Math.random() * choices.length)];
+          surprisePostId = pickedPost.id;
+        }
+
+        wall.append(renderPost(pickedPost));
+        return;
+      }
+
+      matching.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+      for (const post of matching) wall.append(renderPost(post));
     }
 
     // ---------- Talking to the database ----------
