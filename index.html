@@ -1,4 +1,4 @@
-Copy this entire block into `index.html`. The page background is white, with pastel post cards, the category filter, **Surprise me**, and the opening confetti.
+Copy this entire block into `index.html`. Text longer than 180 characters now shows a preview with a **Read more** button. The white background, pastel cards, category filter, Surprise me, and opening confetti are all included.
 
 ```html
 <!DOCTYPE html>
@@ -107,6 +107,7 @@ Copy this entire block into `index.html`. The page background is white, with pas
       grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
       gap: 1rem;
     }
+
     #wall.show-surprise { grid-template-columns: minmax(0, 520px); }
 
     .post {
@@ -131,24 +132,28 @@ Copy this entire block into `index.html`. The page background is white, with pas
       --post-border: #d8c1ef;
       --post-accent: #6b428d;
     }
+
     .post[data-kind="song"] {
       --post-bg: #fff8fc;
       --post-tint: #fae1ee;
       --post-border: #efbed8;
       --post-accent: #903961;
     }
+
     .post[data-kind="image"] {
       --post-bg: #f7fcff;
       --post-tint: #deedfc;
       --post-border: #bed8f1;
       --post-accent: #315d86;
     }
+
     .post[data-kind="data"] {
       --post-bg: #f8fff8;
       --post-tint: #e2f3df;
       --post-border: #c3e0be;
       --post-accent: #346344;
     }
+
     .post[data-kind="other"] {
       --post-bg: #fff9f8;
       --post-tint: #f4e1e2;
@@ -173,6 +178,7 @@ Copy this entire block into `index.html`. The page background is white, with pas
     .post .body { margin: 0; white-space: pre-wrap; }
     .post img { width: 100%; border-radius: 8px; }
     .post a { color: var(--post-accent); }
+
     .post footer {
       display: flex;
       justify-content: space-between;
@@ -184,14 +190,16 @@ Copy this entire block into `index.html`. The page background is white, with pas
       font-size: .8rem;
     }
 
-    .like {
+    .like, .read-more {
       flex-shrink: 0;
       padding: .2rem .7rem;
       border-color: var(--post-border);
       background: var(--post-bg);
       color: var(--post-accent);
     }
-    .like:hover:enabled { background: var(--post-tint); }
+
+    .like:hover:enabled, .read-more:hover:enabled { background: var(--post-tint); }
+    .read-more { align-self: flex-start; font-size: .85rem; }
     .empty { grid-column: 1 / -1; color: var(--muted); text-align: center; }
 
     .confetti {
@@ -201,11 +209,13 @@ Copy this entire block into `index.html`. The page background is white, with pas
       pointer-events: none;
       z-index: 10;
     }
+
     .confetti span {
       position: absolute;
       top: -16px;
       animation: confetti-fall var(--duration) linear var(--delay) both;
     }
+
     @keyframes confetti-fall {
       from { transform: translate(0, 0) rotate(0deg); opacity: .95; }
       80% { opacity: .85; }
@@ -214,6 +224,7 @@ Copy this entire block into `index.html`. The page background is white, with pas
         opacity: 0;
       }
     }
+
     @media (prefers-reduced-motion: reduce) {
       .confetti { display: none; }
     }
@@ -314,6 +325,7 @@ Copy this entire block into `index.html`. The page background is white, with pas
 
     const db = createClient(SUPABASE_URL, SUPABASE_KEY);
     const posts = new Map();
+    const expandedPosts = new Set();
     let showSurprise = false;
     let surprisePostId = null;
 
@@ -381,6 +393,37 @@ Copy this entire block into `index.html`. The page background is white, with pas
         body.className = "body";
         body.textContent = post.body;
         card.append(body);
+
+        const characters = Array.from(post.body);
+        const previewLength = 180;
+
+        if (characters.length > previewLength) {
+          const preview = characters.slice(0, previewLength).join("").trimEnd() + "…";
+          const moreButton = document.createElement("button");
+          moreButton.type = "button";
+          moreButton.className = "read-more";
+          body.id = `post-text-${post.id}`;
+          moreButton.setAttribute("aria-controls", body.id);
+
+          function updatePreview() {
+            const expanded = expandedPosts.has(post.id);
+            body.textContent = expanded ? post.body : preview;
+            moreButton.textContent = expanded ? "Read less" : "Read more";
+            moreButton.setAttribute("aria-expanded", String(expanded));
+          }
+
+          moreButton.addEventListener("click", () => {
+            if (expandedPosts.has(post.id)) {
+              expandedPosts.delete(post.id);
+            } else {
+              expandedPosts.add(post.id);
+            }
+            updatePreview();
+          });
+
+          updatePreview();
+          card.append(moreButton);
+        }
       }
 
       if (link) {
@@ -514,8 +557,12 @@ Copy this entire block into `index.html`. The page background is white, with pas
 
     db.channel("wall")
       .on("postgres_changes", { event: "*", schema: "public", table: "posts" }, (change) => {
-        if (change.eventType === "DELETE") posts.delete(change.old.id);
-        else posts.set(change.new.id, change.new);
+        if (change.eventType === "DELETE") {
+          posts.delete(change.old.id);
+          expandedPosts.delete(change.old.id);
+        } else {
+          posts.set(change.new.id, change.new);
+        }
         drawWall();
       })
       .subscribe();
@@ -524,7 +571,6 @@ Copy this entire block into `index.html`. The page background is white, with pas
   </script>
 
   <script>
-    // Play once after the page opens, then remove the decorative overlay.
     window.addEventListener("DOMContentLoaded", () => {
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
