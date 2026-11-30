@@ -1,4 +1,4 @@
-The last block contained only the confetti script. If it replaced the contents of `index.html`, that would explain why only the confetti appeared. **Replace the entire contents of `index.html` with the block below.** It includes the showcase wall, pastel cards, category filter, Surprise me, and the opening confetti.
+Copy this entire block into `index.html`. The page background is white, with pastel post cards, the category filter, **Surprise me**, and the opening confetti.
 
 ```html
 <!DOCTYPE html>
@@ -10,8 +10,6 @@ The last block contained only the confetti script. If it replaced the contents o
   <style>
     :root {
       --lavender: #f0eafa;
-      --blush: #fff0f4;
-      --cream: #fffaf3;
       --card: #fffdfd;
       --ink: #31243e;
       --muted: #65566f;
@@ -22,10 +20,11 @@ The last block contained only the confetti script. If it replaced the contents o
     }
 
     * { box-sizing: border-box; }
+
     body {
       min-height: 100vh;
       margin: 0;
-      background: linear-gradient(145deg, var(--lavender), var(--blush) 55%, var(--cream));
+      background: #fff;
       color: var(--ink);
       font: 1rem/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
     }
@@ -74,6 +73,7 @@ The last block contained only the confetti script. If it replaced the contents o
 
     textarea { min-height: 110px; resize: vertical; }
     :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
     button {
       padding: .55rem 1.1rem;
       border: 1px solid transparent;
