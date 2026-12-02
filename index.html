@@ -27,9 +27,16 @@
       font: 1rem/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
     }
 
-    .course-credit { margin: 0; padding: .5rem 1rem 0; color: var(--muted); font-size: .75rem; text-align: center; overflow-wrap: anywhere; }
-    .course-credit a { color: var(--accent); }
+    .course-credit {
+      margin: 0;
+      padding: .5rem 1rem 0;
+      color: var(--muted);
+      font-size: .75rem;
+      text-align: center;
+      overflow-wrap: anywhere;
+    }
 
+    .course-credit a { color: var(--accent); }
     header { padding: 2.5rem 1rem 1.25rem; text-align: center; }
     header h1 { margin: 0; font-size: clamp(1.65rem, 5vw, 2.2rem); }
     header p { margin: .35rem 0 0; color: var(--muted); }
@@ -38,25 +45,15 @@
       max-width: 1100px;
       margin: 0 auto;
       padding: 1rem;
-      display: grid;
-      grid-template-columns: 320px minmax(0, 1fr);
-      gap: 1.5rem;
-      align-items: start;
     }
 
     form {
-      position: sticky;
-      top: 1rem;
+      max-width: 520px;
       padding: 1.25rem;
       border: 1px solid var(--border);
       border-radius: var(--radius);
       background: var(--card);
       box-shadow: var(--shadow);
-    }
-
-    @media (max-width: 800px) {
-      main { grid-template-columns: minmax(0, 1fr); }
-      form { position: static; }
     }
 
     form h2 { margin: 0; font-size: 1.2rem; }
@@ -93,12 +90,19 @@
     #status.error { color: #a12749; }
 
     .wall-views { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1rem; }
-    .wall-views button[aria-pressed="false"] {
+
+    .wall-views button[aria-pressed="false"],
+    .wall-views button[aria-selected="false"] {
       border-color: var(--border);
       background: var(--card);
       color: var(--accent);
     }
-    .wall-views button[aria-pressed="false"]:hover:enabled { background: var(--lavender); }
+
+    .wall-views button[aria-pressed="false"]:hover:enabled,
+    .wall-views button[aria-selected="false"]:hover {
+      background: var(--lavender);
+    }
+
     .wall-filter { max-width: 260px; margin-bottom: 1rem; }
     .wall-filter label { margin-top: 0; }
     #pick-another { margin-bottom: 1rem; }
@@ -233,43 +237,51 @@
 </head>
 <body>
   <p class="course-credit">This web page created in partial fulfillment of the Constellation course Compsci 174CN: <a href="https://courses.cs.duke.edu/current/compsci174cn/">https://courses.cs.duke.edu/current/compsci174cn/</a></p>
+
   <header>
     <h1>Maya's Class Showcase Wall</h1>
     <p>Stories, songs, images and data sites made this semester.</p>
   </header>
 
   <main>
-    <form id="post-form">
-      <h2>Add your work</h2>
+    <div class="wall-views" role="tablist" aria-label="Class showcase">
+      <button id="showcase-tab" type="button" role="tab" aria-selected="true" aria-controls="showcase-panel">Showcase wall</button>
+      <button id="add-work-tab" type="button" role="tab" aria-selected="false" aria-controls="add-work-panel" tabindex="-1">Add your work</button>
+    </div>
 
-      <label for="author">First name</label>
-      <input id="author" maxlength="30" required />
+    <div id="add-work-panel" role="tabpanel" aria-labelledby="add-work-tab" hidden>
+      <form id="post-form">
+        <h2>Add your work</h2>
 
-      <label for="kind">What is it?</label>
-      <!-- DATABASE: do not change the value="..." parts. The database only
-           accepts these five values. You CAN change the visible words. -->
-      <select id="kind">
-        <option value="story">Story</option>
-        <option value="song">Song / video</option>
-        <option value="image">Image</option>
-        <option value="data">Data website</option>
-        <option value="other">Other</option>
-      </select>
+        <label for="author">First name</label>
+        <input id="author" maxlength="30" required />
 
-      <label for="title">Title</label>
-      <input id="title" maxlength="100" required />
+        <label for="kind">What is it?</label>
+        <!-- DATABASE: do not change the value="..." parts. The database only
+             accepts these five values. You CAN change the visible words. -->
+        <select id="kind">
+          <option value="story">Story</option>
+          <option value="song">Song / video</option>
+          <option value="image">Image</option>
+          <option value="data">Data website</option>
+          <option value="other">Other</option>
+        </select>
 
-      <label for="body">Text (optional — an excerpt, a description…)</label>
-      <textarea id="body" maxlength="2000"></textarea>
+        <label for="title">Title</label>
+        <input id="title" maxlength="100" required />
 
-      <label for="link">Link (optional, must start with https://)</label>
-      <input id="link" type="url" maxlength="500" placeholder="https://…" />
+        <label for="body">Text (optional — an excerpt, a description…)</label>
+        <textarea id="body" maxlength="2000"></textarea>
 
-      <button type="submit">Post to the wall</button>
-      <div id="status" role="status"></div>
-    </form>
+        <label for="link">Link (optional, must start with https://)</label>
+        <input id="link" type="url" maxlength="500" placeholder="https://…" />
 
-    <div>
+        <button type="submit">Post to the wall</button>
+        <div id="status" role="status"></div>
+      </form>
+    </div>
+
+    <div id="showcase-panel" role="tabpanel" aria-labelledby="showcase-tab">
       <div class="wall-views" role="group" aria-label="Showcase view">
         <button id="all-posts" type="button" aria-pressed="true" aria-controls="wall">All posts</button>
         <button id="surprise-me" type="button" aria-pressed="false" aria-controls="wall" disabled>Surprise me</button>
@@ -293,15 +305,7 @@
   <script type="module">
     import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
-    // -----------------------------------------------------------------
-    // DATABASE: don't change anything marked DATABASE. The database
-    // expects these exact names: table "posts"; columns author, kind,
-    // title, body, link, likes, created_at; function "like_post".
-    //
-    // Your instructor gives you these two values. They point at the
-    // SHARED class database. (Yes, it's fine that this key is public —
-    // ask in class why!)
-    // ------------------------------------------------------------------
+    // DATABASE: the shared class database uses the "posts" table and the "like_post" function.
     const SUPABASE_URL = "https://bpairtdwmmvhvzicysyg.supabase.co";
     const SUPABASE_KEY = "sb_publishable_Tqgj-0TD68-Q5d5bZHWPzw_PNMooDjR";
 
@@ -534,10 +538,10 @@
 
       const newPost = {
         author: document.getElementById("author").value.trim(),
-        kind:   document.getElementById("kind").value,
-        title:  document.getElementById("title").value.trim(),
-        body:   document.getElementById("body").value.trim() || null,
-        link:   document.getElementById("link").value.trim() || null,
+        kind: document.getElementById("kind").value,
+        title: document.getElementById("title").value.trim(),
+        body: document.getElementById("body").value.trim() || null,
+        link: document.getElementById("link").value.trim() || null,
       };
 
       const { data, error } = await db.from("posts").insert(newPost).select().single();
@@ -573,6 +577,38 @@
   </script>
 
   <script>
+    const showcaseTabs = [
+      document.getElementById("showcase-tab"),
+      document.getElementById("add-work-tab"),
+    ];
+
+    function selectShowcaseTab(selectedTab) {
+      for (const tab of showcaseTabs) {
+        const selected = tab === selectedTab;
+        tab.setAttribute("aria-selected", String(selected));
+        tab.tabIndex = selected ? 0 : -1;
+        document.getElementById(tab.getAttribute("aria-controls")).hidden = !selected;
+      }
+    }
+
+    for (const [index, tab] of showcaseTabs.entries()) {
+      tab.addEventListener("click", () => selectShowcaseTab(tab));
+      tab.addEventListener("keydown", (event) => {
+        const nextIndex = {
+          ArrowLeft: 1 - index,
+          ArrowRight: 1 - index,
+          Home: 0,
+          End: 1,
+        }[event.key];
+
+        if (!Number.isInteger(nextIndex)) return;
+        event.preventDefault();
+        const nextTab = showcaseTabs[nextIndex];
+        selectShowcaseTab(nextTab);
+        nextTab.focus();
+      });
+    }
+
     window.addEventListener("DOMContentLoaded", () => {
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
