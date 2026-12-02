@@ -1,5 +1,3 @@
-Copy this entire block into `index.html`. Text longer than 180 characters now shows a preview with a **Read more** button. The white background, pastel cards, category filter, Surprise me, and opening confetti are all included.
-
 ```html
 <!DOCTYPE html>
 <html lang="en">
@@ -28,6 +26,9 @@ Copy this entire block into `index.html`. Text longer than 180 characters now sh
       color: var(--ink);
       font: 1rem/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
     }
+
+    .course-credit { margin: 0; padding: .5rem 1rem 0; color: var(--muted); font-size: .75rem; text-align: center; overflow-wrap: anywhere; }
+    .course-credit a { color: var(--accent); }
 
     header { padding: 2.5rem 1rem 1.25rem; text-align: center; }
     header h1 { margin: 0; font-size: clamp(1.65rem, 5vw, 2.2rem); }
@@ -231,6 +232,7 @@ Copy this entire block into `index.html`. Text longer than 180 characters now sh
   </style>
 </head>
 <body>
+  <p class="course-credit">This web page created in partial fulfillment of the Constellation course Compsci 174CN: <a href="https://courses.cs.duke.edu/current/compsci174cn/">https://courses.cs.duke.edu/current/compsci174cn/</a></p>
   <header>
     <h1>Maya's Class Showcase Wall</h1>
     <p>Stories, songs, images and data sites made this semester.</p>
